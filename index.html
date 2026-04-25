@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>FOODEPOSIT PRO — Plateforme B2B Alimentaire Sénégal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --green-deep: #0D2B1E;
+    --green-dark: #1B4332;
+    --green-mid: #2D6A4F;
+    --green-soft: #40916C;
+    --green-light: #74C69D;
+    --green-pale: #D8F3DC;
+    --green-bg: #F0FAF3;
+    --gold: #D4AF37;
+    --gold-dark: #B8960F;
+    --black: #1E1E1E;
+    --gray-dark: #4A5568;
+    --gray-mid: #718096;
+    --gray-light: #E2E8F0;
+    --white: #FFFFFF;
+    --red: #E53E3E;
+    --red-dark: #C53030;
+    --green-success: #2E7D32;
+    --orange: #F59E0B;
+    --blue: #3B82F6;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  body { font-family: var(--font-body); background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%); line-height: 1.5; transition: background 0.3s, color 0.3s; }
+  body.dark-mode { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #e0e0e0; }
+  body.dark-mode .product-card, body.dark-mode .user-card, body.dark-mode .order-card, body.dark-mode .form-container, body.dark-mode .stat-card { background: #1e1e2e; border-color: #333; color: #e0e0e0; }
+  body.dark-mode nav { background: rgba(30, 30, 46, 0.95); }
+  body.dark-mode .hero-section { background: linear-gradient(135deg, #1a3a2a 0%, #1e1e2e 50%, #0d2b1e 100%); }
+  
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes notification-bell { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(15deg); } 75% { transform: rotate(-15deg); } }
+  
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 5rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+  }
+  .nav-logo { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; cursor: pointer; }
+  .nav-logo span { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav-links { display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; }
+  .nav-links a { color: var(--gray-dark); text-decoration: none; cursor: pointer; font-weight: 500; font-size: 0.9rem; transition: all 0.3s ease; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: linear-gradient(90deg, var(--green-mid), var(--gold)); transition: width 0.3s ease; }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-links a:hover { color: var(--green-mid); }
+  .nav-links a.active-link { color: var(--green-mid); font-weight: 700; }
+  .dark-mode-toggle { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: all 0.3s; }
+  .dark-mode-toggle:hover { background: var(--gray-light); transform: rotate(15deg); }
+  
+  .page { display: none; padding-top: 80px; min-height: 100vh; animation: fadeIn 0.4s ease; }
+  .page.active { display: block; }
+  .section { padding: 4rem 5rem; }
+  .section-title { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 1rem; }
+  
+  .btn-primary { background: linear-gradient(135deg, var(--green-mid) 0%, var(--green-soft) 100%); color: white; padding: 0.8rem 2rem; border-radius: 0.5rem; border: none; cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(45, 106, 79, 0.3); }
+  .btn-secondary { background: transparent; border: 2px solid var(--green-mid); color: var(--green-mid); padding: 0.8rem 2rem; border-radius: 0.5rem; cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
+  .btn-secondary:hover { background: var(--green-mid); color: white; }
+  .btn-danger { background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%); color: white; padding: 0.5rem 1rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.3s ease; }
+  .btn-danger:hover { transform: scale(1.05); }
+  .btn-warning { background: linear-gradient(135deg, var(--orange) 0%, #d97706 100%); color: white; padding: 0.5rem 1rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.3s ease; }
+  .btn-success { background: linear-gradient(135deg, var(--green-success) 0%, #1b5e20 100%); color: white; padding: 0.5rem 1rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.3s ease; }
+  
+  .product-card, .user-card, .order-card { background: white; border-radius: 1rem; padding: 1.5rem; transition: all 0.4s ease; box-shadow: 0 5px 15px rgba(0,0,0,0.08); border: 1px solid var(--gray-light); }
+  .product-card:hover, .user-card:hover, .order-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.12); }
+  
+  .grid-3, .grid-4 { display: grid; gap: 2rem; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .stats-row { display: flex; gap: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .stat-card { background: linear-gradient(135deg, var(--green-bg) 0%, #ffffff 100%); border-radius: 1rem; padding: 2rem; flex: 1; text-align: center; transition: all 0.4s ease; cursor: pointer; }
+  .stat-card:hover { transform: translateY(-6px); }
+  .stat-number { font-size: 2rem; font-weight: 700; background: linear-gradient(135deg, var(--green-mid) 0%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  
+  .hero-section { text-align: center; background: linear-gradient(135deg, var(--green-bg) 0%, #ffffff 50%, var(--green-pale) 100%); min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; position: relative; overflow: hidden; }
+  .hero-section::before { content: '🍽️'; position: absolute; font-size: 200px; opacity: 0.05; bottom: -50px; right: -50px; animation: pulse 6s ease-in-out infinite; }
+  .hero-title { font-family: var(--font-display); font-size: 3.5rem; font-weight: 700; background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 50%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 1rem; }
+  .hero-subtitle { font-size: 1.1rem; color: var(--gray-mid); max-width: 600px; margin-bottom: 2rem; }
+  
+  .form-container { max-width: 500px; margin: 0 auto; background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.8rem; border: 2px solid var(--gray-light); border-radius: 0.5rem; transition: all 0.3s ease; }
+  .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--green-mid); box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1); }
+  
+  .toast { position: fixed; bottom: 20px; left: 20px; background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%); color: white; padding: 1rem 1.5rem; border-radius: 0.5rem; z-index: 3000; animation: slideIn 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .toast.error { background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%); }
+  .toast.warning { background: linear-gradient(135deg, var(--orange) 0%, #d97706 100%); }
+  
+  .footer { background: linear-gradient(135deg, var(--green-dark) 0%, #0a1c12 100%); color: var(--gray-light); padding: 3rem 5rem; text-align: center; margin-top: 3rem; position: relative; overflow: hidden; }
+  .footer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), var(--green-light), var(--gold), transparent); }
+  
+  .user-badge { background: var(--green-pale); padding: 0.3rem 1rem; border-radius: 2rem; font-size: 0.8rem; font-weight: 600; color: var(--green-dark); }
+  .logout-btn { background: none; border: none; color: var(--red); cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
+  .logout-btn:hover { color: var(--red-dark); transform: translateX(2px); }
+  .empty-state { text-align: center; padding: 3rem; background: var(--green-bg); border-radius: 1rem; color: var(--gray-mid); border: 2px dashed var(--green-light); }
+  
+  .admin-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .admin-tab-btn { padding: 0.8rem 1.5rem; background: var(--gray-light); border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
+  .admin-tab-btn.active, .admin-tab-btn:hover { background: linear-gradient(135deg, var(--green-mid), var(--green-soft)); color: white; }
+  
+  .product-image { width: 100%; height: 150px; display: flex; align-items: center; justify-content: center; font-size: 4rem; background: linear-gradient(135deg, var(--green-pale) 0%, var(--green-bg) 100%); border-radius: 0.5rem; margin-bottom: 1rem; transition: transform 0.3s ease; }
+  .product-card:hover .product-image { transform: scale(1.05); }
+  
+  .search-filters { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; align-items: center; }
+  .search-filters input, .search-filters select { padding: 0.8rem; border-radius: 0.5rem; border: 2px solid var(--gray-light); flex: 1; min-width: 150px; }
+  .search-filters input:focus, .search-filters select:focus { outline: none; border-color: var(--green-mid); }
+  
+  .status-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 2rem; font-size: 0.7rem; font-weight: 600; }
+  .status-en_attente { background: #fef3c7; color: #d97706; }
+  .status-confirmee { background: #dbeafe; color: #2563eb; }
+  .status-payee { background: #dcfce7; color: #16a34a; }
+  .status-expediee { background: #e0e7ff; color: #4f46e5; }
+  .status-livree { background: #d1fae5; color: #059669; }
+  .status-annulee { background: #fee2e2; color: #dc2626; }
+  
+  .notification-icon { position: relative; cursor: pointer; }
+  .notification-badge { position: absolute; top: -8px; right: -12px; background: var(--red); color: white; border-radius: 50%; padding: 0.1rem 0.4rem; font-size: 0.7rem; font-weight: bold; animation: notification-bell 1s ease infinite; }
+  .notification-panel { position: absolute; top: 40px; right: 0; width: 300px; background: white; border-radius: 0.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 200; display: none; max-height: 400px; overflow-y: auto; }
+  .notification-panel.show { display: block; }
+  .notification-item { padding: 0.8rem; border-bottom: 1px solid var(--gray-light); cursor: pointer; transition: background 0.3s; }
+  .notification-item:hover { background: var(--green-pale); }
+  .notification-item.unread { background: var(--green-pale); font-weight: 500; }
+  
+  .pagination { display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem; flex-wrap: wrap; }
+  .pagination button { padding: 0.5rem 1rem; border: 1px solid var(--gray-light); background: white; border-radius: 0.5rem; cursor: pointer; transition: all 0.3s; }
+  .pagination button.active { background: var(--green-mid); color: white; border-color: var(--green-mid); }
+  .pagination button:hover:not(.active) { background: var(--green-pale); }
+  
+  .rating { display: flex; gap: 0.2rem; margin: 0.5rem 0; }
+  .star { color: #ffc107; font-size: 1.2rem; cursor: pointer; transition: transform 0.2s; }
+  .star:hover { transform: scale(1.2); }
+  .review-item { background: var(--green-bg); padding: 0.8rem; border-radius: 0.5rem; margin-top: 0.5rem; }
+  
+  @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 768px) {
+    nav { padding: 1rem; flex-direction: column; }
+    .nav-links { justify-content: center; gap: 1rem; flex-wrap: wrap; }
+    .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .section { padding: 2rem 1.5rem; }
+    .hero-title { font-size: 2rem; }
+    .search-filters { flex-direction: column; }
+  }
+  
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--gray-light); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, var(--green-mid), var(--gold)); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="navigate('accueil')">FOOD<span>EPOSIT</span><span style="font-size:0.7rem; margin-left:5px;">PRO</span></div>
+  <div class="nav-links">
+    <a onclick="navigate('accueil')" id="menu-accueil">Accueil</a>
+    <a onclick="navigate('marketplace')" id="menu-marketplace">Marketplace</a>
+    <a onclick="navigate('dashboard')" id="menu-dashboard" style="display:none">Dashboard</a>
+    <a onclick="navigate('admin')" id="menu-admin" style="display:none">Administration</a>
+    <a onclick="navigate('apropos')" id="menu-apropos">À propos</a>
+    <a onclick="navigate('contact')" id="menu-contact">Contact</a>
+    <a onclick="navigate('inscription')" id="menu-inscription">Inscription</a>
+    <a onclick="navigate('connexion')" id="menu-connexion">Connexion</a>
+    <div class="notification-icon" id="notificationIcon" style="display:none;" onclick="toggleNotifications()">
+      <i class="fas fa-bell"></i>
+      <span class="notification-badge" id="notificationCount">0</span>
+      <div class="notification-panel" id="notificationPanel"></div>
+    </div>
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button>
+    <span id="userInfo" class="user-badge" style="display:none;"></span>
+    <a id="logoutBtn" class="logout-btn" style="display:none;" onclick="logout()">Déconnexion</a>
+  </div>
+</nav>
+
+<!-- PAGE ACCUEIL -->
+<div id="page-accueil" class="page active">
+  <div class="hero-section">
+    <h1 class="hero-title">La chaîne alimentaire reconnectée au Sénégal</h1>
+    <p class="hero-subtitle">FOODEPOSIT PRO met en relation producteurs, grossistes et revendeurs sur une plateforme unique, transparente et 100% sénégalaise.</p>
+    <div>
+      <button class="btn-primary" onclick="navigate('inscription')">Créer un compte</button>
+      <button class="btn-secondary" onclick="navigate('marketplace')" style="margin-left: 1rem;">Découvrir</button>
+    </div>
+  </div>
+  <div class="section">
+    <h2 class="section-title" style="text-align:center;">Pourquoi FOODEPOSIT PRO ?</h2>
+    <div class="grid-3" style="margin-top: 2rem;">
+      <div class="stat-card"><div class="stat-number">👨‍🌾 Producteurs</div><p>Vendez vos produits directement aux grossistes et optimisez votre chiffre d'affaires sans commission.</p></div>
+      <div class="stat-card"><div class="stat-number">🚚 Grossistes</div><p>Achetez en gros auprès des meilleurs producteurs locaux à des prix compétitifs avec livraison rapide.</p></div>
+      <div class="stat-card"><div class="stat-number">🛍️ Revendeurs</div><p>Approvisionnez votre commerce facilement et suivez vos commandes en temps réel.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE MARKETPLACE -->
+<div id="page-marketplace" class="page">
+  <div class="section">
+    <h2 class="section-title">Marketplace</h2>
+    <p class="hero-subtitle" style="text-align:left; padding:0;">Découvrez notre sélection de produits locaux de qualité</p>
+    <div class="search-filters">
+      <input type="text" id="searchInput" placeholder="🔍 Rechercher un produit..." onkeyup="filterProducts()">
+      <select id="categoryFilter" onchange="filterProducts()">
+        <option value="">Toutes catégories</option>
+      </select>
+      <input type="number" id="minPrice" placeholder="Prix min (FCFA)" onkeyup="filterProducts()">
+      <input type="number" id="maxPrice" placeholder="Prix max (FCFA)" onkeyup="filterProducts()">
+      <select id="sortBy" onchange="filterProducts()">
+        <option value="name">Trier par nom</option>
+        <option value="price_asc">Prix croissant</option>
+        <option value="price_desc">Prix décroissant</option>
+        <option value="rating">Meilleures notes</option>
+      </select>
+    </div>
+    <div id="productsList"></div>
+    <div id="pagination" class="pagination"></div>
+  </div>
+</div>
+
+<!-- PAGE DASHBOARD -->
+<div id="page-dashboard" class="page">
+  <div class="section">
+    <h2 class="section-title">Tableau de bord</h2>
+    <div id="dashboardContent"></div>
+    <div id="addProductSection" class="form-container" style="margin-top:2rem; display:none;">
+      <h3 style="margin-bottom:1rem;">➕ Ajouter un produit</h3>
+      <div class="form-group"><input type="text" id="prodName" placeholder="Nom du produit"></div>
+      <div class="form-group"><input type="number" id="prodPrice" placeholder="Prix (FCFA/kg)"></div>
+      <div class="form-group"><input type="text" id="prodCategory" placeholder="Catégorie"></div>
+      <div class="form-group"><input type="number" id="prodStock" placeholder="Stock initial (kg)" value="100"></div>
+      <div class="form-group"><textarea id="prodDesc" placeholder="Description" rows="3"></textarea></div>
+      <button class="btn-primary" onclick="addProduct()">Ajouter le produit</button>
+    </div>
+    <div id="profileSection" class="form-container" style="margin-top:2rem;">
+      <h3 style="margin-bottom:1rem;">👤 Modifier mon profil</h3>
+      <div class="form-group"><input type="text" id="profileName" placeholder="Nom complet"></div>
+      <div class="form-group"><input type="tel" id="profilePhone" placeholder="Téléphone"></div>
+      <div class="form-group"><input type="password" id="profilePassword" placeholder="Nouveau mot de passe (laisser vide pour ne pas changer)"></div>
+      <div class="form-group"><input type="text" id="profileAddress" placeholder="Adresse de livraison"></div>
+      <button class="btn-primary" onclick="updateProfile()">Mettre à jour mon profil</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE ADMIN -->
+<div id="page-admin" class="page">
+  <div class="section">
+    <h2 class="section-title">Administration</h2>
+    <div class="stats-row" id="adminStats"></div>
+    <div class="admin-tabs">
+      <button class="admin-tab-btn active" onclick="showAdminTab('users')">👥 Utilisateurs</button>
+      <button class="admin-tab-btn" onclick="showAdminTab('products')">📦 Produits</button>
+      <button class="admin-tab-btn" onclick="showAdminTab('orders')">📋 Commandes</button>
+      <button class="admin-tab-btn" onclick="showAdminTab('stats')">📊 Statistiques</button>
+      <button class="admin-tab-btn" onclick="showAdminTab('reviews')">⭐ Avis</button>
+    </div>
+    <div id="adminTabContent"></div>
+  </div>
+</div>
+
+<!-- PAGE À PROPOS -->
+<div id="page-apropos" class="page">
+  <div class="hero-section" style="min-height: 40vh;">
+    <h1 class="hero-title">À propos de FOODEPOSIT PRO</h1>
+    <p class="hero-subtitle">Notre histoire, notre mission et nos valeurs</p>
+  </div>
+  <div class="section">
+    <div class="grid-3">
+      <div class="stat-card"><div class="stat-number">🎯 Notre Mission</div><p>Faciliter les échanges B2B dans la filière alimentaire au Sénégal en connectant producteurs, grossistes et revendeurs sur une plateforme unique.</p></div>
+      <div class="stat-card"><div class="stat-number">🌟 Notre Vision</div><p>Devenir la plateforme de référence pour le commerce alimentaire en Afrique de l'Ouest.</p></div>
+      <div class="stat-card"><div class="stat-number">💪 Nos Valeurs</div><p>Transparence, qualité, innovation, confiance et développement local durable.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE CONTACT -->
+<div id="page-contact" class="page">
+  <div class="section">
+    <div class="form-container">
+      <h3>📧 Contactez-nous</h3>
+      <div class="form-group"><input type="text" id="contactName" placeholder="Votre nom complet"></div>
+      <div class="form-group"><input type="email" id="contactEmail" placeholder="Votre email"></div>
+      <div class="form-group"><input type="text" id="contactSubject" placeholder="Sujet"></div>
+      <div class="form-group"><textarea id="contactMsg" placeholder="Votre message" rows="4"></textarea></div>
+      <button class="btn-primary" onclick="sendContact()">Envoyer le message</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE INSCRIPTION -->
+<div id="page-inscription" class="page">
+  <div class="section">
+    <div class="form-container">
+      <h2 class="section-title" style="font-size:1.5rem">Créer un compte</h2>
+      <div class="form-group"><input type="text" id="regName" placeholder="Nom complet"></div>
+      <div class="form-group"><input type="email" id="regEmail" placeholder="Email"></div>
+      <div class="form-group"><input type="password" id="regPassword" placeholder="Mot de passe (min 4 caractères)"></div>
+      <div class="form-group"><input type="text" id="regPhone" placeholder="Téléphone"></div>
+      <div class="form-group"><input type="text" id="regAddress" placeholder="Adresse de livraison"></div>
+      <div class="form-group">
+        <select id="regRole">
+          <option value="fournisseur">Producteur / Fournisseur</option>
+          <option value="distributeur">Grossiste / Distributeur</option>
+          <option value="revendeur">Revendeur / Détaillant</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="register()" style="width:100%">S'inscrire</button>
+      <p style="margin-top:1rem; text-align:center;">Déjà inscrit ? <a onclick="navigate('connexion')" style="color:var(--green-mid); cursor:pointer; font-weight:500;">Se connecter</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE CONNEXION -->
+<div id="page-connexion" class="page">
+  <div class="section">
+    <div class="form-container">
+      <h2 class="section-title" style="font-size:1.5rem">Connexion</h2>
+      <div class="form-group"><input type="email" id="loginEmail" placeholder="Email"></div>
+      <div class="form-group"><input type="password" id="loginPassword" placeholder="Mot de passe"></div>
+      <button class="btn-primary" onclick="login()" style="width:100%">Se connecter</button>
+      <p style="margin-top:1rem; text-align:center;">Pas encore inscrit ? <a onclick="navigate('inscription')" style="color:var(--green-mid); cursor:pointer; font-weight:500;">Créer un compte</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>&copy; 2026 FOODEPOSIT PRO - Tous droits réservés - Plateforme B2B Alimentaire Sénégal</p>
+  <p style="margin-top: 0.5rem;">Dakar, Sénégal | contact@foodeposit.sn | +221 78 123 45 67</p>
+</div>
+
+<script>
+  // ============================================
+  // BASE DE DONNÉES
+  // ============================================
+  
+  const DB_KEYS = {
+    USERS: 'foodeposit_pro_users',
+    PRODUCTS: 'foodeposit_pro_products',
+    ORDERS: 'foodeposit_pro_orders',
+    CONTACTS: 'foodeposit_pro_contacts',
+    REVIEWS: 'foodeposit_pro_reviews',
+    NOTIFICATIONS: 'foodeposit_pro_notifications'
+  };
+  
+  // Variables globales
+  let currentUser = null;
+  let currentAdminTab = 'users';
+  let currentPage = 1;
+  let itemsPerPage = 12;
+  let filteredProducts = [];
+  let charts = {};
+  let sessionTimer = null;
+  let notificationSound = null;
+  
+  function initDatabases() {
+    if (!localStorage.getItem(DB_KEYS.USERS)) {
+      const defaultUsers = [
+        { id: 1, name: "Admin FOODEPOSIT", email: "admin@foodeposit.pro", password: "admin123", phone: "+221781234567", address: "Dakar, Sénégal", role: "admin", walletBalance: 1000000, createdAt: new Date().toISOString(), lastLogin: null },
+        { id: 2, name: "Jean Producteur", email: "producteur@foodeposit.pro", password: "123456", phone: "+221701234567", address: "Casamance, Sénégal", role: "fournisseur", walletBalance: 50000, createdAt: new Date().toISOString(), lastLogin: null },
+        { id: 3, name: "Marie Grossiste", email: "grossiste@foodeposit.pro", password: "123456", phone: "+221771234567", address: "Dakar, Sénégal", role: "distributeur", walletBalance: 200000, createdAt: new Date().toISOString(), lastLogin: null },
+        { id: 4, name: "Aissatou Revendeuse", email: "revendeur@foodeposit.pro", password: "123456", phone: "+221781234568", address: "Thiès, Sénégal", role: "revendeur", walletBalance: 50000, createdAt: new Date().toISOString(), lastLogin: null }
+      ];
+      localStorage.setItem(DB_KEYS.USERS, JSON.stringify(defaultUsers));
+    }
+    
+    if (!localStorage.getItem(DB_KEYS.PRODUCTS)) {
+      const defaultProducts = [
+        { id: 101, name: "Miel de Casamance", price: 6200, category: "Miels", description: "Miel bio 100% naturel produit en Casamance", image: "🍯", supplierId: 2, supplierName: "Jean Producteur", stock: 500, rating: 4.8, createdAt: new Date().toISOString() },
+        { id: 102, name: "Mangue bio", price: 1450, category: "Fruits", description: "Mangue fraîche de Casamance, récolte manuelle", image: "🥭", supplierId: 2, supplierName: "Jean Producteur", stock: 1000, rating: 4.9, createdAt: new Date().toISOString() },
+        { id: 103, name: "Riz du Sénégal", price: 850, category: "Céréales", description: "Riz local cultivé dans la vallée du fleuve", image: "🌾", supplierId: 2, supplierName: "Jean Producteur", stock: 2000, rating: 4.7, createdAt: new Date().toISOString() },
+        { id: 104, name: "Tomates fraîches", price: 600, category: "Légumes", description: "Tomates bio de la région de Dakar", image: "🍅", supplierId: 2, supplierName: "Jean Producteur", stock: 800, rating: 4.6, createdAt: new Date().toISOString() }
+      ];
+      localStorage.setItem(DB_KEYS.PRODUCTS, JSON.stringify(defaultProducts));
+    }
+    
+    if (!localStorage.getItem(DB_KEYS.ORDERS)) localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify([]));
+    if (!localStorage.getItem(DB_KEYS.CONTACTS)) localStorage.setItem(DB_KEYS.CONTACTS, JSON.stringify([]));
+    if (!localStorage.getItem(DB_KEYS.REVIEWS)) localStorage.setItem(DB_KEYS.REVIEWS, JSON.stringify([]));
+    if (!localStorage.getItem(DB_KEYS.NOTIFICATIONS)) localStorage.setItem(DB_KEYS.NOTIFICATIONS, JSON.stringify([]));
+  }
+  
+  function getUsers() { return JSON.parse(localStorage.getItem(DB_KEYS.USERS) || '[]'); }
+  function saveUsers(users) { localStorage.setItem(DB_KEYS.USERS, JSON.stringify(users)); }
+  function getProducts() { return JSON.parse(localStorage.getItem(DB_KEYS.PRODUCTS) || '[]'); }
+  function saveProducts(products) { localStorage.setItem(DB_KEYS.PRODUCTS, JSON.stringify(products)); }
+  function getOrders() { return JSON.parse(localStorage.getItem(DB_KEYS.ORDERS) || '[]'); }
+  function saveOrders(orders) { localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify(orders)); }
+  function getContacts() { return JSON.parse(localStorage.getItem(DB_KEYS.CONTACTS) || '[]'); }
+  function getReviews() { return JSON.parse(localStorage.getItem(DB_KEYS.REVIEWS) || '[]'); }
+  function saveReviews(reviews) { localStorage.setItem(DB_KEYS.REVIEWS, JSON.stringify(reviews)); }
+  function getNotifications() { return JSON.parse(localStorage.getItem(DB_KEYS.NOTIFICATIONS) || '[]'); }
+  function saveNotifications(notifications) { localStorage.setItem(DB_KEYS.NOTIFICATIONS, JSON.stringify(notifications)); }
+  
+  // ============================================
+  // FONCTIONS PRINCIPALES
+  // ============================================
+  
+  function showToast(message, isError = false, isWarning = false) {
+    const toast = document.createElement('div');
+    toast.className = `toast ${isError ? 'error' : isWarning ? 'warning' : ''}`;
+    toast.innerHTML = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+  
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+  
+  function addNotification(userId, title, message, type = 'info') {
+    const notifications = getNotifications();
+    notifications.unshift({
+      id: Date.now(),
+      userId: userId,
+      title: title,
+      message: message,
+      type: type,
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    saveNotifications(notifications);
+    updateNotificationBadge();
+    
+    // Jouer un son de notification
+    if (notificationSound) {
+      notificationSound.play().catch(e => console.log('Audio non supporté'));
+    }
+    
+    // Afficher une notification toast
+    showToast(`🔔 ${title}: ${message}`);
+  }
+  
+  function updateNotificationBadge() {
+    if (!currentUser) return;
+    const notifications = getNotifications();
+    const unreadCount = notifications.filter(n => n.userId === currentUser.id && !n.read).length;
+    const badge = document.getElementById('notificationCount');
+    if (badge) {
+      badge.textContent = unreadCount;
+      badge.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+    }
+  }
+  
+  function toggleNotifications() {
+    const panel = document.getElementById('notificationPanel');
+    panel.classList.toggle('show');
+    if (panel.classList.contains('show')) {
+      loadNotifications();
+    }
+  }
+  
+  function loadNotifications() {
+    if (!currentUser) return;
+    const notifications = getNotifications();
+    const userNotifications = notifications.filter(n => n.userId === currentUser.id);
+    const panel = document.getElementById('notificationPanel');
+    
+    if (userNotifications.length === 0) {
+      panel.innerHTML = '<div class="notification-item">Aucune notification</div>';
+      return;
+    }
+    
+    panel.innerHTML = userNotifications.map(n => `
+      <div class="notification-item ${!n.read ? 'unread' : ''}" onclick="markNotificationRead(${n.id})">
+        <strong>${escapeHtml(n.title)}</strong>
+        <small style="display:block; color:var(--gray-mid);">${escapeHtml(n.message)}</small>
+        <small style="font-size:0.7rem;">${new Date(n.createdAt).toLocaleString()}</small>
+      </div>
+    `).join('');
+  }
+  
+  function markNotificationRead(notificationId) {
+    const notifications = getNotifications();
+    const notification = notifications.find(n => n.id === notificationId);
+    if (notification) {
+      notification.read = true;
+      saveNotifications(notifications);
+      updateNotificationBadge();
+      loadNotifications();
+    }
+  }
+  
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    const btn = document.querySelector('.dark-mode-toggle');
+    if (document.body.classList.contains('dark-mode')) {
+      btn.innerHTML = '☀️';
+      localStorage.setItem('darkMode', 'true');
+    } else {
+      btn.innerHTML = '🌙';
+      localStorage.setItem('darkMode', 'false');
+    }
+  }
+  
+  function resetSessionTimer() {
+    if (sessionTimer) clearTimeout(sessionTimer);
+    sessionTimer = setTimeout(() => {
+      if (currentUser) {
+        showToast('⏰ Session expirée pour inactivité, veuillez vous reconnecter', true);
+        logout();
+      }
+    }, 30 * 60 * 1000); // 30 minutes
+  }
+  
+  function updateLastLogin(userId) {
+    const users = getUsers();
+    const user = users.find(u => u.id === userId);
+    if (user) {
+      user.lastLogin = new Date().toISOString();
+      saveUsers(users);
+    }
+  }
+  
+  function navigate(page) {
+    const pages = ['accueil', 'marketplace', 'dashboard', 'admin', 'apropos', 'contact', 'inscription', 'connexion'];
+    pages.forEach(p => {
+      const el = document.getElementById(`page-${p}`);
+      if (el) el.classList.toggle('active', p === page);
+    });
+    if (page === 'marketplace') {
+      loadCategories();
+      filterProducts();
+    }
+    if (page === 'dashboard' && currentUser) loadDashboard();
+    if (page === 'admin' && currentUser?.role === 'admin') loadAdminPanel();
+    if (page === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
+      showToast('⛔ Accès réservé aux administrateurs', true);
+      navigate('accueil');
+    }
+    window.scrollTo({ top: 0 });
+    updateMenu();
+    resetSessionTimer();
+  }
+  
+  function updateMenu() {
+    const menuDashboard = document.getElementById('menu-dashboard');
+    const menuAdmin = document.getElementById('menu-admin');
+    const menuInscription = document.getElementById('menu-inscription');
+    const menuConnexion = document.getElementById('menu-connexion');
+    const userInfo = document.getElementById('userInfo');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const addProductSection = document.getElementById('addProductSection');
+    const notificationIcon = document.getElementById('notificationIcon');
+    
+    if (currentUser) {
+      if (menuDashboard) menuDashboard.style.display = 'inline-block';
+      if (menuInscription) menuInscription.style.display = 'none';
+      if (menuConnexion) menuConnexion.style.display = 'none';
+      if (userInfo) {
+        userInfo.style.display = 'inline-flex';
+        userInfo.innerHTML = `👤 ${currentUser.name} | 💰 ${(currentUser.walletBalance || 0).toLocaleString()} FCFA`;
+      }
+      if (logoutBtn) logoutBtn.style.display = 'inline-block';
+      if (menuAdmin) menuAdmin.style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
+      if (addProductSection) addProductSection.style.display = currentUser.role === 'fournisseur' ? 'block' : 'none';
+      if (notificationIcon) notificationIcon.style.display = 'inline-block';
+      updateNotificationBadge();
+    } else {
+      if (menuDashboard) menuDashboard.style.display = 'none';
+      if (menuAdmin) menuAdmin.style.display = 'none';
+      if (menuInscription) menuInscription.style.display = 'inline-block';
+      if (menuConnexion) menuConnexion.style.display = 'inline-block';
+      if (userInfo) userInfo.style.display = 'none';
+      if (logoutBtn) logoutBtn.style.display = 'none';
+      if (addProductSection) addProductSection.style.display = 'none';
+      if (notificationIcon) notificationIcon.style.display = 'none';
+    }
+  }
+  
+  function logout() {
+    localStorage.removeItem('currentUser');
+    currentUser = null;
+    updateMenu();
+    showToast('Déconnexion réussie');
+    navigate('accueil');
+    if (sessionTimer) clearTimeout(sessionTimer);
+  }
+  
+  // ============================================
+  // AUTHENTIFICATION
+  // ============================================
+  
+  function login() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const password = document.getElementById('loginPassword').value;
+    
+    const users = getUsers();
+    const user = users.find(u => u.email === email && u.password === password);
+    
+    if (!user) {
+      showToast('❌ Email ou mot de passe incorrect', true);
+      return;
+    }
+    
+    currentUser = { ...user };
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    updateLastLogin(currentUser.id);
+    updateMenu();
+    showToast(`✅ Bienvenue ${user.name} sur FOODEPOSIT PRO !`);
+    addNotification(currentUser.id, 'Bienvenue', `Bienvenue sur FOODEPOSIT PRO ${user.name} !`, 'success');
+    
+    if (user.role === 'admin') {
+      navigate('admin');
+    } else if (user.role === 'fournisseur') {
+      navigate('dashboard');
+    } else {
+      navigate('marketplace');
+    }
+    resetSessionTimer();
+  }
+  
+  function register() {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const password = document.getElementById('regPassword').value;
+    const phone = document.getElementById('regPhone').value.trim();
+    const address = document.getElementById('regAddress').value.trim();
+    const role = document.getElementById('regRole').value;
+    
+    if (!name || !email || !password || !phone) {
+      showToast('Tous les champs sont requis', true);
+      return;
+    }
+    if (password.length < 4) {
+      showToast('Mot de passe minimum 4 caractères', true);
+      return;
+    }
+    
+    const users = getUsers();
+    if (users.find(u => u.email === email)) {
+      showToast('Email déjà utilisé', true);
+      return;
+    }
+    
+    const newUser = {
+      id: Date.now(),
+      name, email, password, phone, address: address || 'Non renseignée',
+      role, walletBalance: role === 'distributeur' ? 200000 : 50000,
+      createdAt: new Date().toISOString(),
+      lastLogin: null
+    };
+    users.push(newUser);
+    saveUsers(users);
+    
+    showToast('✅ Inscription réussie ! Connectez-vous.');
+    navigate('connexion');
+  }
+  
+  function updateProfile() {
+    if (!currentUser) return;
+    
+    const newName = document.getElementById('profileName').value.trim();
+    const newPhone = document.getElementById('profilePhone').value.trim();
+    const newPassword = document.getElementById('profilePassword').value;
+    const newAddress = document.getElementById('profileAddress').value.trim();
+    
+    if (!newName || !newPhone) {
+      showToast('Nom et téléphone sont requis', true);
+      return;
+    }
+    
+    const users = getUsers();
+    const userIndex = users.findIndex(u => u.id === currentUser.id);
+    if (userIndex !== -1) {
+      users[userIndex].name = newName;
+      users[userIndex].phone = newPhone;
+      if (newAddress) users[userIndex].address = newAddress;
+      if (newPassword && newPassword.length >= 4) users[userIndex].password = newPassword;
+      saveUsers(users);
+      
+      currentUser = { ...users[userIndex] };
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      updateMenu();
+      showToast('✅ Profil mis à jour avec succès !');
+      
+      document.getElementById('profilePassword').value = '';
+    }
+  }
+  
+  // ============================================
+  // MARKETPLACE avec Filtres, Recherche, Pagination
+  // ============================================
+  
+  function loadCategories() {
+    const products = getProducts();
+    const categories = [...new Set(products.map(p => p.category).filter(c => c))];
+    const categorySelect = document.getElementById('categoryFilter');
+    if (categorySelect && categories.length > 0) {
+      const existingOptions = [...categorySelect.options].map(o => o.value);
+      categories.forEach(cat => {
+        if (!existingOptions.includes(cat)) {
+          const option = document.createElement('option');
+          option.value = cat;
+          option.textContent = cat;
+          categorySelect.appendChild(option);
+        }
+      });
+    }
+  }
+  
+  function filterProducts() {
+    const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+    const category = document.getElementById('categoryFilter')?.value || '';
+    const minPrice = parseFloat(document.getElementById('minPrice')?.value) || 0;
+    const maxPrice = parseFloat(document.getElementById('maxPrice')?.value) || Infinity;
+    const sortBy = document.getElementById('sortBy')?.value || 'name';
+    
+    let products = getProducts();
+    
+    filteredProducts = products.filter(p => {
+      const matchSearch = p.name.toLowerCase().includes(searchTerm) || p.description.toLowerCase().includes(searchTerm);
+      const matchCategory = !category || p.category === category;
+      const matchPrice = p.price >= minPrice && p.price <= maxPrice;
+      return matchSearch && matchCategory && matchPrice;
+    });
+    
+    // Trier
+    if (sortBy === 'price_asc') filteredProducts.sort((a, b) => a.price - b.price);
+    else if (sortBy === 'price_desc') filteredProducts.sort((a, b) => b.price - a.price);
+    else if (sortBy === 'rating') filteredProducts.sort((a, b) => b.rating - a.rating);
+    else filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+    
+    currentPage = 1;
+    renderProductsPage();
+  }
+  
+  function renderProductsPage() {
+    const start = (currentPage - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    const pageProducts = filteredProducts.slice(start, end);
+    const container = document.getElementById('productsList');
+    const reviews = getReviews();
+    
+    if (!container) return;
+    
+    if (filteredProducts.length === 0) {
+      container.innerHTML = '<div class="empty-state">Aucun produit ne correspond à vos critères</div>';
+      document.getElementById('pagination').innerHTML = '';
+      return;
+    }
+    
+    container.innerHTML = pageProducts.map(p => {
+      const productReviews = reviews.filter(r => r.productId === p.id);
+      const avgRating = productReviews.length > 0 ? productReviews.reduce((sum, r) => sum + r.rating, 0) / productReviews.length : p.rating || 0;
+      
+      return `
+      <div class="product-card">
+        <div class="product-image">${p.image || '🍽️'}</div>
+        <h3 style="margin-bottom: 0.5rem; color: var(--green-dark);">${escapeHtml(p.name)}</h3>
+        <div class="rating">
+          ${generateStars(avgRating)}
+          <span style="font-size:0.7rem;">(${productReviews.length} avis)</span>
+        </div>
+        <p style="color: var(--gray-mid); font-size: 0.85rem; margin-bottom: 1rem;">${escapeHtml(p.description || '')}</p>
+        <p><strong style="font-size: 1.2rem;">${p.price.toLocaleString()} FCFA/kg</strong></p>
+        <p style="font-size: 0.75rem;">📦 Stock: ${p.stock} kg | ${escapeHtml(p.category || 'Divers')}</p>
+        <p style="font-size: 0.75rem; color: var(--gray-mid);">Fournisseur: ${escapeHtml(p.supplierName)}</p>
+        ${currentUser ? (
+          (currentUser.role === 'distributeur' || currentUser.role === 'revendeur') && p.stock > 0 ?
+            `<div style="margin-top:1rem;">
+               <input type="number" id="qty_${p.id}" value="1" min="1" max="${p.stock}" style="width:80px; padding:0.3rem; margin-right:0.5rem; border-radius:0.3rem; border:1px solid var(--gray-light);">
+               <button class="btn-primary" onclick="passOrder(${p.id})">🛒 Commander</button>
+             </div>` :
+          currentUser.role === 'fournisseur' && currentUser.id === p.supplierId ?
+            `<button class="btn-danger" style="margin-top:1rem; width:100%" onclick="deleteProduct(${p.id})">🗑️ Supprimer</button>
+             <button class="btn-warning" style="margin-top:0.5rem; width:100%" onclick="updateStock(${p.id})">📦 Mettre à jour stock</button>` : ''
+        ) : `
+          <button class="btn-secondary" style="margin-top:1rem; width:100%" onclick="navigate('connexion')">🔑 Connectez-vous pour acheter</button>
+        `}
+        <button class="btn-secondary" style="margin-top:0.5rem; width:100%" onclick="showReviews(${p.id}, '${escapeHtml(p.name)}')">⭐ Voir les avis</button>
+      </div>
+    `}).join('');
+    
+    renderPagination();
+  }
+  
+  function generateStars(rating) {
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 >= 0.5;
+    let stars = '';
+    for (let i = 0; i < fullStars; i++) stars += '<span class="star">★</span>';
+    if (hasHalfStar) stars += '<span class="star">½</span>';
+    for (let i = stars.length; i < 5; i++) stars += '<span class="star" style="opacity:0.3;">★</span>';
+    return stars;
+  }
+  
+  function renderPagination() {
+    const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+    const paginationDiv = document.getElementById('pagination');
+    if (!paginationDiv || totalPages <= 1) {
+      if (paginationDiv) paginationDiv.innerHTML = '';
+      return;
+    }
+    
+    let html = '';
+    if (currentPage > 1) html += `<button onclick="goToPage(${currentPage - 1})">« Précédent</button>`;
+    
+    for (let i = 1; i <= Math.min(totalPages, 5); i++) {
+      html += `<button onclick="goToPage(${i})" class="${i === currentPage ? 'active' : ''}">${i}</button>`;
+    }
+    
+    if (currentPage < totalPages) html += `<button onclick="goToPage(${currentPage + 1})">Suivant »</button>`;
+    paginationDiv.innerHTML = html;
+  }
+  
+  function goToPage(page) {
+    currentPage = page;
+    renderProductsPage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  
+  function showReviews(productId, productName) {
+    const reviews = getReviews();
+    const productReviews = reviews.filter(r => r.productId === productId);
+    const product = getProducts().find(p => p.id === productId);
+    const avgRating = productReviews.length > 0 ? productReviews.reduce((sum, r) => sum + r.rating, 0) / productReviews.length : (product?.rating || 0);
+    
+    let reviewHtml = `
+      <div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:1000; display:flex; align-items:center; justify-content:center;">
+        <div style="background:white; max-width:500px; width:90%; max-height:80vh; overflow-y:auto; border-radius:1rem; padding:1.5rem;">
+          <h3>⭐ Avis sur ${escapeHtml(productName)}</h3>
+          <div class="rating" style="margin:1rem 0;">${generateStars(avgRating)} <strong>${avgRating.toFixed(1)}/5</strong></div>
+    `;
+    
+    if (productReviews.length === 0) {
+      reviewHtml += '<p class="empty-state">Aucun avis pour ce produit</p>';
+    } else {
+      reviewHtml += productReviews.map(r => `
+        <div class="review-item">
+          <div class="rating">${generateStars(r.rating)}</div>
+          <p>${escapeHtml(r.comment)}</p>
+          <small style="color:var(--gray-mid);">Par ${escapeHtml(r.userName)} - ${new Date(r.createdAt).toLocaleDateString()}</small>
+        </div>
+      `).join('');
+    }
+    
+    if (currentUser && (currentUser.role === 'distributeur' || currentUser.role === 'revendeur')) {
+      reviewHtml += `
+        <h4 style="margin-top:1rem;">Ajouter un avis</h4>
+        <div class="rating" id="ratingInput">
+          ${[1,2,3,4,5].map(i => `<span class="star" onclick="setRating(${i})" style="font-size:1.5rem;">★</span>`).join('')}
+        </div>
+        <textarea id="reviewComment" placeholder="Votre commentaire..." rows="3" style="width:100%; margin:1rem 0; padding:0.5rem;"></textarea>
+        <button class="btn-primary" onclick="submitReview(${productId}, '${escapeHtml(productName)}')">Envoyer mon avis</button>
+      `;
+    }
+    
+    reviewHtml += `<button class="btn-secondary" style="margin-top:1rem;" onclick="closeModal()">Fermer</button></div></div>`;
+    
+    const modal = document.createElement('div');
+    modal.id = 'reviewModal';
+    modal.innerHTML = reviewHtml;
+    document.body.appendChild(modal);
+  }
+  
+  let selectedRating = 0;
+  function setRating(rating) {
+    selectedRating = rating;
+    const stars = document.querySelectorAll('#ratingInput .star');
+    stars.forEach((star, index) => {
+      if (index < rating) star.style.opacity = '1';
+      else star.style.opacity = '0.3';
+    });
+  }
+  
+  function submitReview(productId, productName) {
+    if (!currentUser) {
+      showToast('Connectez-vous pour laisser un avis', true);
+      return;
+    }
+    if (selectedRating === 0) {
+      showToast('Veuillez sélectionner une note', true);
+      return;
+    }
+    const comment = document.getElementById('reviewComment')?.value.trim();
+    if (!comment) {
+      showToast('Veuillez écrire un commentaire', true);
+      return;
+    }
+    
+    const reviews = getReviews();
+    reviews.push({
+      id: Date.now(),
+      productId: productId,
+      productName: productName,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      rating: selectedRating,
+      comment: comment,
+      createdAt: new Date().toISOString()
+    });
+    saveReviews(reviews);
+    
+    // Mettre à jour la note moyenne du produit
+    const productReviews = reviews.filter(r => r.productId === productId);
+    const newAvgRating = productReviews.reduce((sum, r) => sum + r.rating, 0) / productReviews.length;
+    const products = getProducts();
+    const product = products.find(p => p.id === productId);
+    if (product) {
+      product.rating = newAvgRating;
+      saveProducts(products);
+    }
+    
+    showToast('✅ Merci pour votre avis !');
+    closeModal();
+    filterProducts();
+  }
+  
+  function closeModal() {
+    const modal = document.getElementById('reviewModal');
+    if (modal) modal.remove();
+    selectedRating = 0;
+  }
+  
+  function updateStock(productId) {
+    const newStock = parseInt(prompt('Nouveau stock (kg) :'));
+    if (isNaN(newStock) || newStock < 0) {
+      showToast('Stock invalide', true);
+      return;
+    }
+    const products = getProducts();
+    const product = products.find(p => p.id === productId);
+    if (product) {
+      product.stock = newStock;
+      saveProducts(products);
+      showToast(`✅ Stock de ${product.name} mis à jour : ${newStock} kg`);
+      filterProducts();
+      if (currentUser?.role === 'fournisseur') loadDashboard();
+    }
+  }
+  
+  // ============================================
+  // COMMANDES avec Gestion des stocks et portefeuille
+  // ============================================
+  
+  function passOrder(productId) {
+    if (!currentUser) {
+      showToast('Connectez-vous pour commander', true);
+      navigate('connexion');
+      return;
+    }
+    
+    if (currentUser.role !== 'distributeur' && currentUser.role !== 'revendeur') {
+      showToast('Seuls les grossistes et revendeurs peuvent acheter', true);
+      return;
+    }
+    
+    const products = getProducts();
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    
+    const quantityInput = document.getElementById(`qty_${productId}`);
+    const quantity = quantityInput ? parseInt(quantityInput.value) : parseInt(prompt(`Quantité (kg) pour ${product.name} :`, "1"));
+    
+    if (isNaN(quantity) || quantity <= 0) {
+      showToast('Quantité invalide', true);
+      return;
+    }
+    
+    // Vérification stock
+    if (quantity > product.stock) {
+      showToast(`❌ Stock insuffisant ! Il reste ${product.stock} kg`, true);
+      return;
+    }
+    
+    const totalPrice = product.price * quantity;
+    
+    // Vérification solde
+    if (currentUser.walletBalance < totalPrice) {
+      const manque = totalPrice - currentUser.walletBalance;
+      showToast(`❌ Solde insuffisant ! Il vous manque ${manque.toLocaleString()} FCFA`, true);
+      return;
+    }
+    
+    // Demander adresse de livraison
+    let deliveryAddress = prompt(`Adresse de livraison pour ${product.name} :`, currentUser.address || "Dakar, Sénégal");
+    if (!deliveryAddress) deliveryAddress = currentUser.address || "Non renseignée";
+    
+    if (!confirm(`Confirmer la commande de ${quantity}kg de ${product.name} pour ${totalPrice.toLocaleString()} FCFA ?\nLivraison à: ${deliveryAddress}`)) {
+      return;
+    }
+    
+    // Décrémenter stock
+    product.stock -= quantity;
+    
+    // Débiter l'acheteur
+    currentUser.walletBalance -= totalPrice;
+    
+    // Créditer le vendeur
+    const users = getUsers();
+    const seller = users.find(u => u.id === product.supplierId);
+    if (seller) {
+      seller.walletBalance = (seller.walletBalance || 0) + totalPrice;
+    }
+    
+    // Sauvegarder
+    saveProducts(products);
+    saveUsers(users);
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    
+    // Créer la commande
+    const orders = getOrders();
+    const newOrder = {
+      id: Date.now(),
+      productId: product.id,
+      productName: product.name,
+      quantity: quantity,
+      totalPrice: totalPrice,
+      buyerId: currentUser.id,
+      buyerName: currentUser.name,
+      supplierId: product.supplierId,
+      supplierName: product.supplierName,
+      deliveryAddress: deliveryAddress,
+      status: 'confirmée',
+      date: new Date().toISOString()
+    };
+    orders.push(newOrder);
+    saveOrders(orders);
+    
+    // Notifications
+    addNotification(currentUser.id, 'Commande confirmée', `Votre commande de ${quantity}kg de ${product.name} a été confirmée`, 'success');
+    addNotification(product.supplierId, 'Nouvelle commande', `${currentUser.name} a commandé ${quantity}kg de ${product.name}`, 'info');
+    
+    showToast(`✅ Commande de ${quantity}kg de ${product.name} enregistrée !`);
+    updateMenu();
+    filterProducts();
+    if (currentUser.role === 'fournisseur') loadDashboard();
+  }
+  
+  function updateOrderStatus(orderId, newStatus) {
+    const orders = getOrders();
+    const order = orders.find(o => o.id === orderId);
+    if (order) {
+      const oldStatus = order.status;
+      order.status = newStatus;
+      saveOrders(orders);
+      
+      addNotification(order.buyerId, `Commande ${newStatus}`, `Votre commande de ${order.productName} est maintenant ${newStatus}`, newStatus === 'livree' ? 'success' : 'info');
+      addNotification(order.supplierId, `Commande ${newStatus}`, `La commande de ${order.productName} pour ${order.buyerName} est ${newStatus}`, 'info');
+      
+      showToast(`✅ Commande ${order.productName} : ${oldStatus} → ${newStatus}`);
+      loadDashboard();
+      if (currentUser?.role === 'admin') loadAdminPanel();
+    }
+  }
+  
+  function cancelOrder(orderId) {
+    if (!confirm('⚠️ Annuler cette commande ? Les fonds seront remboursés.')) return;
+    
+    const orders = getOrders();
+    const order = orders.find(o => o.id === orderId);
+    if (!order) return;
+    
+    if (order.status === 'annulee') {
+      showToast('Cette commande est déjà annulée', true);
+      return;
+    }
+    
+    // Remboursement
+    const users = getUsers();
+    const buyer = users.find(u => u.id === order.buyerId);
+    const seller = users.find(u => u.id === order.supplierId);
+    
+    if (buyer) {
+      buyer.walletBalance = (buyer.walletBalance || 0) + order.totalPrice;
+    }
+    if (seller) {
+      seller.walletBalance = (seller.walletBalance || 0) - order.totalPrice;
+    }
+    
+    order.status = 'annulee';
+    saveOrders(orders);
+    saveUsers(users);
+    
+    if (currentUser && currentUser.id === order.buyerId) {
+      currentUser.walletBalance = buyer.walletBalance;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      updateMenu();
+    }
+    
+    addNotification(order.buyerId, 'Commande annulée', `Votre commande de ${order.productName} a été annulée et remboursée`, 'warning');
+    addNotification(order.supplierId, 'Commande annulée', `La commande de ${order.productName} pour ${order.buyerName} a été annulée`, 'warning');
+    
+    showToast(`✅ Commande annulée et remboursée de ${order.totalPrice.toLocaleString()} FCFA`);
+    loadDashboard();
+    if (currentUser?.role === 'admin') loadAdminPanel();
+  }
+  
+  // ============================================
+  // DASHBOARD
+  // ============================================
+  
+  function loadDashboard() {
+    if (!currentUser) return;
+    const container = document.getElementById('dashboardContent');
+    if (!container) return;
+    
+    // Charger les infos profil
+    document.getElementById('profileName').value = currentUser.name || '';
+    document.getElementById('profilePhone').value = currentUser.phone || '';
+    document.getElementById('profileAddress').value = currentUser.address || '';
+    
+    if (currentUser.role === 'fournisseur') {
+      const products = getProducts().filter(p => p.supplierId === currentUser.id);
+      const orders = getOrders().filter(o => o.supplierId === currentUser.id);
+      const totalSales = orders.reduce((sum, o) => sum + o.totalPrice, 0);
+      
+      container.innerHTML = `
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-number">${products.length}</div><div>📦 Mes produits</div></div>
+          <div class="stat-card"><div class="stat-number">${orders.length}</div><div>📋 Commandes reçues</div></div>
+          <div class="stat-card"><div class="stat-number">${totalSales.toLocaleString()} FCFA</div><div>💰 Chiffre d'affaires</div></div>
+          <div class="stat-card"><div class="stat-number">💰 ${(currentUser.walletBalance || 0).toLocaleString()} FCFA</div><div>Portefeuille</div></div>
+        </div>
+        <h3 style="margin: 1.5rem 0 1rem 0;">📋 Commandes reçues</h3>
+        ${orders.length === 0 ? '<div class="empty-state">Aucune commande reçue pour le moment</div>' : orders.map(o => `
+          <div class="order-card">
+            <strong>${escapeHtml(o.productName)}</strong> - ${o.quantity}kg - ${o.totalPrice.toLocaleString()} FCFA<br>
+            <small>Acheteur: ${escapeHtml(o.buyerName)} | Livraison: ${escapeHtml(o.deliveryAddress)}</small><br>
+            <small>Statut: <span class="status-badge status-${o.status}">${o.status}</span></small><br>
+            <div style="margin-top:0.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn-warning" onclick="updateOrderStatus(${o.id}, 'payee')">💰 Payée</button>
+              <button class="btn-primary" onclick="updateOrderStatus(${o.id}, 'expediee')">🚚 Expédiée</button>
+              <button class="btn-success" onclick="updateOrderStatus(${o.id}, 'livree')">✅ Livrée</button>
+              <button class="btn-danger" onclick="cancelOrder(${o.id})">❌ Annuler</button>
+            </div>
+          </div>
+        `).join('')}
+        <h3 style="margin: 1.5rem 0 1rem 0;">📦 Mes produits</h3>
+        ${products.length === 0 ? '<div class="empty-state">Ajoutez vos produits ci-dessous</div>' : products.map(p => `
+          <div class="product-card">
+            <strong>${escapeHtml(p.name)}</strong> - ${p.price.toLocaleString()} FCFA/kg - ${escapeHtml(p.category)}<br>
+            <small>Stock: ${p.stock} kg | ${escapeHtml(p.description)}</small><br>
+            <div style="margin-top:0.5rem; display:flex; gap:0.5rem;">
+              <button class="btn-warning" onclick="updateStock(${p.id})">📦 Mettre à jour stock</button>
+              <button class="btn-danger" onclick="deleteProduct(${p.id})">🗑️ Supprimer</button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    } else {
+      const orders = getOrders().filter(o => o.buyerId === currentUser.id);
+      const totalSpent = orders.reduce((sum, o) => sum + o.totalPrice, 0);
+      
+      container.innerHTML = `
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-number">${orders.length}</div><div>📋 Commandes passées</div></div>
+          <div class="stat-card"><div class="stat-number">${totalSpent.toLocaleString()} FCFA</div><div>💰 Total dépensé</div></div>
+          <div class="stat-card"><div class="stat-number">💰 ${(currentUser.walletBalance || 0).toLocaleString()} FCFA</div><div>Portefeuille</div></div>
+        </div>
+        <h3 style="margin: 1.5rem 0 1rem 0;">📋 Mes commandes</h3>
+        ${orders.length === 0 ? '<div class="empty-state">Vous n\'avez pas encore passé de commande. Allez dans la Marketplace !</div>' : orders.map(o => `
+          <div class="order-card">
+            <strong>${escapeHtml(o.productName)}</strong> - ${o.quantity}kg - ${o.totalPrice.toLocaleString()} FCFA<br>
+            <small>Vendeur: ${escapeHtml(o.supplierName)} | Livraison: ${escapeHtml(o.deliveryAddress)}</small><br>
+            <small>Statut: <span class="status-badge status-${o.status}">${o.status}</span> | Date: ${new Date(o.date).toLocaleDateString()}</small><br>
+            ${o.status !== 'annulee' && o.status !== 'livree' ? `<button class="btn-danger" style="margin-top:0.5rem;" onclick="cancelOrder(${o.id})">❌ Annuler la commande</button>` : ''}
+          </div>
+        `).join('')}
+        <div style="margin-top: 2rem; text-align: center;">
+          <button class="btn-primary" onclick="navigate('marketplace')">🛒 Continuer mes achats</button>
+        </div>
+      `;
+    }
+  }
+  
+  // ============================================
+  // PRODUITS (Fournisseurs)
+  // ============================================
+  
+  function addProduct() {
+    if (!currentUser || currentUser.role !== 'fournisseur') {
+      showToast('Seuls les fournisseurs peuvent ajouter des produits', true);
+      return;
+    }
+    
+    const name = document.getElementById('prodName').value.trim();
+    const price = parseFloat(document.getElementById('prodPrice').value);
+    const category = document.getElementById('prodCategory').value.trim();
+    const stock = parseInt(document.getElementById('prodStock').value) || 100;
+    const description = document.getElementById('prodDesc').value.trim();
+    
+    if (!name || !price) {
+      showToast('Nom et prix requis', true);
+      return;
+    }
+    
+    const products = getProducts();
+    const newProduct = {
+      id: Date.now(),
+      name: name,
+      price: price,
+      category: category || 'Divers',
+      description: description || 'Aucune description',
+      image: ['🍎', '🍊', '🍌', '🥑', '🥦', '🌽', '🍯', '🥩', '🍅', '🥕'][Math.floor(Math.random() * 10)],
+      supplierId: currentUser.id,
+      supplierName: currentUser.name,
+      stock: stock,
+      rating: 5,
+      createdAt: new Date().toISOString()
+    };
+    products.push(newProduct);
+    saveProducts(products);
+    
+    showToast(`✅ Produit "${name}" ajouté avec succès !`);
+    
+    document.getElementById('prodName').value = '';
+    document.getElementById('prodPrice').value = '';
+    document.getElementById('prodCategory').value = '';
+    document.getElementById('prodStock').value = '100';
+    document.getElementById('prodDesc').value = '';
+    
+    filterProducts();
+    loadDashboard();
+  }
+  
+  function deleteProduct(productId) {
+    if (!currentUser || currentUser.role !== 'fournisseur') {
+      showToast('Vous ne pouvez supprimer que vos propres produits', true);
+      return;
+    }
+    
+    const products = getProducts();
+    const product = products.find(p => p.id === productId);
+    if (!product || product.supplierId !== currentUser.id) {
+      showToast('Vous ne pouvez supprimer que vos propres produits', true);
+      return;
+    }
+    
+    if (!confirm(`Supprimer le produit "${product.name}" ?`)) return;
+    
+    const newProducts = products.filter(p => p.id !== productId);
+    saveProducts(newProducts);
+    
+    showToast(`✅ Produit "${product.name}" supprimé`);
+    filterProducts();
+    loadDashboard();
+  }
+  
+  // ============================================
+  // ADMINISTRATION
+  // ============================================
+  
+  function loadAdminPanel() {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    
+    const users = getUsers();
+    const products = getProducts();
+    const orders = getOrders();
+    const reviews = getReviews();
+    const nonAdminUsers = users.filter(u => u.role !== 'admin');
+    const totalRevenue = orders.reduce((sum, o) => sum + o.totalPrice, 0);
+    
+    const statsHtml = `
+      <div class="stat-card"><div class="stat-number">${nonAdminUsers.length}</div><div>👥 Utilisateurs</div></div>
+      <div class="stat-card"><div class="stat-number">${products.length}</div><div>📦 Produits</div></div>
+      <div class="stat-card"><div class="stat-number">${orders.length}</div><div>📋 Commandes</div></div>
+      <div class="stat-card"><div class="stat-number">${totalRevenue.toLocaleString()} FCFA</div><div>💰 CA Total</div></div>
+      <div class="stat-card"><div class="stat-number">${reviews.length}</div><div>⭐ Avis</div></div>
+    `;
+    document.getElementById('adminStats').innerHTML = statsHtml;
+    showAdminTab(currentAdminTab);
+  }
+  
+  function showAdminTab(tab) {
+    currentAdminTab = tab;
+    
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.textContent.includes(getTabLabel(tab))) btn.classList.add('active');
+    });
+    
+    const container = document.getElementById('adminTabContent');
+    if (!container) return;
+    
+    if (tab === 'users') {
+      const users = getUsers();
+      const nonAdminUsers = users.filter(u => u.role !== 'admin');
+      container.innerHTML = `
+        <h3 style="margin-bottom:1rem;">👥 Gestion des utilisateurs (${nonAdminUsers.length})</h3>
+        <div class="grid-3">
+          ${nonAdminUsers.map(u => `
+            <div class="user-card">
+              <div style="font-size:2rem; text-align:center;">${u.role === 'fournisseur' ? '👨‍🌾' : u.role === 'distributeur' ? '🚚' : '🛍️'}</div>
+              <h4>${escapeHtml(u.name)}</h4>
+              <p><strong>Email:</strong> ${escapeHtml(u.email)}</p>
+              <p><strong>Téléphone:</strong> ${escapeHtml(u.phone)}</p>
+              <p><strong>Adresse:</strong> ${escapeHtml(u.address || 'Non renseignée')}</p>
+              <p><strong>Rôle:</strong> ${u.role === 'fournisseur' ? 'Producteur' : u.role === 'distributeur' ? 'Grossiste' : 'Revendeur'}</p>
+              <p><strong>Portefeuille:</strong> ${(u.walletBalance || 0).toLocaleString()} FCFA</p>
+              <p><strong>Inscrit le:</strong> ${new Date(u.createdAt).toLocaleDateString()}</p>
+              <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button class="btn-warning" onclick="adminAddBalance(${u.id})">💰 Créditer</button>
+                <button class="btn-danger" onclick="adminDeleteUser(${u.id})">🗑️ Supprimer</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        ${nonAdminUsers.length === 0 ? '<div class="empty-state">Aucun utilisateur inscrit</div>' : ''}
+      `;
+    } else if (tab === 'products') {
+      const products = getProducts();
+      container.innerHTML = `
+        <h3 style="margin-bottom:1rem;">📦 Gestion des produits (${products.length})</h3>
+        <div class="grid-3">
+          ${products.map(p => `
+            <div class="product-card">
+              <div class="product-image" style="height:80px;">${p.image || '🍽️'}</div>
+              <h4>${escapeHtml(p.name)}</h4>
+              <p><strong>Prix:</strong> ${p.price.toLocaleString()} FCFA/kg</p>
+              <p><strong>Stock:</strong> ${p.stock} kg</p>
+              <p><strong>Fournisseur:</strong> ${escapeHtml(p.supplierName)}</p>
+              <button class="btn-danger" onclick="adminDeleteProduct(${p.id})" style="margin-top:0.5rem; width:100%">🗑️ Supprimer</button>
+            </div>
+          `).join('')}
+        </div>
+        ${products.length === 0 ? '<div class="empty-state">Aucun produit disponible</div>' : ''}
+      `;
+    } else if (tab === 'orders') {
+      const orders = getOrders();
+      container.innerHTML = `
+        <h3 style="margin-bottom:1rem;">📋 Gestion des commandes (${orders.length})</h3>
+        <div class="grid-3">
+          ${orders.map(o => `
+            <div class="order-card">
+              <h4>${escapeHtml(o.productName)}</h4>
+              <p><strong>Quantité:</strong> ${o.quantity} kg</p>
+              <p><strong>Montant:</strong> ${o.totalPrice.toLocaleString()} FCFA</p>
+              <p><strong>Acheteur:</strong> ${escapeHtml(o.buyerName)}</p>
+              <p><strong>Vendeur:</strong> ${escapeHtml(o.supplierName)}</p>
+              <p><strong>Livraison:</strong> ${escapeHtml(o.deliveryAddress)}</p>
+              <p><strong>Statut:</strong> <span class="status-badge status-${o.status}">${o.status}</span></p>
+              <div style="display:flex; gap:0.5rem; margin-top:0.5rem; flex-wrap:wrap;">
+                <button class="btn-warning" onclick="updateOrderStatus(${o.id}, 'payee')">💰 Payée</button>
+                <button class="btn-primary" onclick="updateOrderStatus(${o.id}, 'expediee')">🚚 Expédiée</button>
+                <button class="btn-success" onclick="updateOrderStatus(${o.id}, 'livree')">✅ Livrée</button>
+                <button class="btn-danger" onclick="cancelOrder(${o.id})">❌ Annuler</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        ${orders.length === 0 ? '<div class="empty-state">Aucune commande passée</div>' : ''}
+      `;
+    } else if (tab === 'stats') {
+      const users = getUsers();
+      const products = getProducts();
+      const orders = getOrders();
+      const reviews = getReviews();
+      const totalRevenue = orders.reduce((sum, o) => sum + o.totalPrice, 0);
+      
+      const fournisseurs = users.filter(u => u.role === 'fournisseur').length;
+      const distributeurs = users.filter(u => u.role === 'distributeur').length;
+      const revendeurs = users.filter(u => u.role === 'revendeur').length;
+      
+      const productStats = {};
+      orders.forEach(order => {
+        if (!productStats[order.productName]) {
+          productStats[order.productName] = { quantity: 0, revenue: 0 };
+        }
+        productStats[order.productName].quantity += order.quantity;
+        productStats[order.productName].revenue += order.totalPrice;
+      });
+      
+      const topProducts = Object.entries(productStats).sort((a, b) => b[1].revenue - a[1].revenue).slice(0, 5);
+      
+      // Graphique
+      setTimeout(() => {
+        const ctx = document.getElementById('revenueChart');
+        if (ctx && charts.revenue) charts.revenue.destroy();
+        if (ctx) {
+          const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+          const monthlyRevenue = new Array(12).fill(0);
+          orders.forEach(order => {
+            const month = new Date(order.date).getMonth();
+            monthlyRevenue[month] += order.totalPrice;
+          });
+          charts.revenue = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: monthNames,
+              datasets: [{ label: 'Chiffre d\'affaires (FCFA)', data: monthlyRevenue, borderColor: '#2D6A4F', backgroundColor: 'rgba(45,106,79,0.1)', fill: true }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'top' } } }
+          });
+        }
+      }, 100);
+      
+      container.innerHTML = `
+        <h3 style="margin-bottom:1rem;">📊 Statistiques détaillées</h3>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-number">${fournisseurs}</div><div>👨‍🌾 Producteurs</div></div>
+          <div class="stat-card"><div class="stat-number">${distributeurs}</div><div>🚚 Grossistes</div></div>
+          <div class="stat-card"><div class="stat-number">${revendeurs}</div><div>🛍️ Revendeurs</div></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-number">${totalRevenue.toLocaleString()} FCFA</div><div>💰 Chiffre d'affaires total</div></div>
+          <div class="stat-card"><div class="stat-number">${orders.length}</div><div>📋 Nombre de commandes</div></div>
+          <div class="stat-card"><div class="stat-number">${products.length}</div><div>📦 Produits référencés</div></div>
+          <div class="stat-card"><div class="stat-number">${reviews.length}</div><div>⭐ Avis postés</div></div>
+        </div>
+        <div style="margin: 2rem 0;">
+          <canvas id="revenueChart" style="max-height: 300px; width:100%;"></canvas>
+        </div>
+        <h3 style="margin:1.5rem 0 1rem 0;">🏆 Top 5 des produits les plus vendus</h3>
+        ${topProducts.length > 0 ? `
+          <div class="grid-3">
+            ${topProducts.map(([name, stats]) => `
+              <div class="stat-card">
+                <div class="stat-number">${escapeHtml(name)}</div>
+                <div>📦 ${stats.quantity} kg vendus</div>
+                <div>💰 ${stats.revenue.toLocaleString()} FCFA</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '<div class="empty-state">Aucune vente pour le moment</div>'}
+        <div class="stat-card" style="margin-top:1rem;">
+          <div class="stat-number">📈 ${orders.length > 0 ? 'Actif' : 'En attente'}</div>
+          <div>${orders.length} commande(s) passée(s) depuis le lancement</div>
+          <div>Moyenne par commande: ${orders.length > 0 ? Math.floor(totalRevenue / orders.length).toLocaleString() : 0} FCFA</div>
+        </div>
+      `;
+    } else if (tab === 'reviews') {
+      const reviews = getReviews();
+      container.innerHTML = `
+        <h3 style="margin-bottom:1rem;">⭐ Gestion des avis (${reviews.length})</h3>
+        <div class="grid-3">
+          ${reviews.map(r => `
+            <div class="review-item">
+              <div class="rating">${generateStars(r.rating)}</div>
+              <p><strong>Produit:</strong> ${escapeHtml(r.productName)}</p>
+              <p><strong>Par:</strong> ${escapeHtml(r.userName)}</p>
+              <p>${escapeHtml(r.comment)}</p>
+              <small>${new Date(r.createdAt).toLocaleDateString()}</small>
+              <button class="btn-danger" style="margin-top:0.5rem; width:100%" onclick="adminDeleteReview(${r.id})">🗑️ Supprimer</button>
+            </div>
+          `).join('')}
+        </div>
+        ${reviews.length === 0 ? '<div class="empty-state">Aucun avis posté</div>' : ''}
+      `;
+    }
+  }
+  
+  function getTabLabel(tab) {
+    const labels = { users: 'Utilisateurs', products: 'Produits', orders: 'Commandes', stats: 'Statistiques', reviews: 'Avis' };
+    return labels[tab] || tab;
+  }
+  
+  function adminAddBalance(userId) {
+    const amount = parseInt(prompt('Montant à créditer (FCFA) :'));
+    if (isNaN(amount) || amount <= 0) {
+      showToast('Montant invalide', true);
+      return;
+    }
+    const users = getUsers();
+    const user = users.find(u => u.id === userId);
+    if (user) {
+      user.walletBalance = (user.walletBalance || 0) + amount;
+      saveUsers(users);
+      showToast(`✅ ${amount.toLocaleString()} FCFA crédités à ${user.name}`);
+      if (currentUser && currentUser.id === userId) {
+        currentUser.walletBalance = user.walletBalance;
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        updateMenu();
+      }
+      loadAdminPanel();
+    }
+  }
+  
+  function adminDeleteUser(userId) {
+    if (!confirm('⚠️ Supprimer définitivement cet utilisateur ?\n\nToutes ses commandes et produits seront également supprimés.')) return;
+    
+    let users = getUsers();
+    let products = getProducts();
+    let orders = getOrders();
+    let reviews = getReviews();
+    
+    saveUsers(users.filter(u => u.id !== userId));
+    saveProducts(products.filter(p => p.supplierId !== userId));
+    saveOrders(orders.filter(o => o.buyerId !== userId && o.supplierId !== userId));
+    saveReviews(reviews.filter(r => r.userId !== userId));
+    
+    showToast('✅ Utilisateur supprimé avec succès');
+    loadAdminPanel();
+    filterProducts();
+  }
+  
+  function adminDeleteProduct(productId) {
+    if (!confirm('⚠️ Supprimer définitivement ce produit ?')) return;
+    
+    let products = getProducts();
+    let orders = getOrders();
+    let reviews = getReviews();
+    
+    saveProducts(products.filter(p => p.id !== productId));
+    saveOrders(orders.filter(o => o.productId !== productId));
+    saveReviews(reviews.filter(r => r.productId !== productId));
+    
+    showToast('✅ Produit supprimé avec succès');
+    loadAdminPanel();
+    filterProducts();
+  }
+  
+  function adminDeleteReview(reviewId) {
+    if (!confirm('⚠️ Supprimer cet avis ?')) return;
+    let reviews = getReviews();
+    saveReviews(reviews.filter(r => r.id !== reviewId));
+    showToast('✅ Avis supprimé');
+    loadAdminPanel();
+  }
+  
+  // ============================================
+  // CONTACT
+  // ============================================
+  
+  function sendContact() {
+    const name = document.getElementById('contactName').value.trim();
+    const email = document.getElementById('contactEmail').value.trim();
+    const subject = document.getElementById('contactSubject').value.trim();
+    const message = document.getElementById('contactMsg').value.trim();
+    
+    if (!name || !email || !message) {
+      showToast('Tous les champs sont requis', true);
+      return;
+    }
+    
+    const contacts = getContacts();
+    contacts.push({
+      id: Date.now(),
+      name, email, subject: subject || 'Sans sujet', message,
+      date: new Date().toISOString()
+    });
+    localStorage.setItem(DB_KEYS.CONTACTS, JSON.stringify(contacts));
+    
+    showToast('✅ Message envoyé ! Nous vous répondrons dans les plus brefs délais.');
+    
+    document.getElementById('contactName').value = '';
+    document.getElementById('contactEmail').value = '';
+    document.getElementById('contactSubject').value = '';
+    document.getElementById('contactMsg').value = '';
+  }
+  
+  // ============================================
+  // EXPORT PDF
+  // ============================================
+  
+  async function exportOrdersToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const orders = getOrders().filter(o => o.buyerId === currentUser?.id || o.supplierId === currentUser?.id);
+    
+    doc.setFontSize(18);
+    doc.text('FOODEPOSIT PRO - Historique des commandes', 14, 20);
+    doc.setFontSize(10);
+    doc.text(`Généré le ${new Date().toLocaleString()}`, 14, 30);
+    
+    let y = 40;
+    orders.forEach((order, index) => {
+      if (y > 270) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(`${index + 1}. ${order.productName} - ${order.quantity}kg - ${order.totalPrice.toLocaleString()} FCFA - ${order.status}`, 14, y);
+      y += 8;
+    });
+    
+    doc.save(`commandes_${new Date().toISOString().slice(0,10)}.pdf`);
+    showToast('✅ PDF exporté avec succès');
+  }
+  
+  // ============================================
+  // INITIALISATION
+  // ============================================
+  
+  initDatabases();
+  
+  // Son de notification
+  try {
+    notificationSound = new Audio('https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3');
+  } catch(e) { console.log('Son non disponible'); }
+  
+  // Mode sombre
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+    document.querySelector('.dark-mode-toggle').innerHTML = '☀️';
+  }
+  
+  const savedUser = localStorage.getItem('currentUser');
+  if (savedUser) {
+    currentUser = JSON.parse(savedUser);
+    updateMenu();
+    resetSessionTimer();
+  }
+  
+  // Exporter les fonctions globales
+  window.navigate = navigate;
+  window.login = login;
+  window.register = register;
+  window.logout = logout;
+  window.addProduct = addProduct;
+  window.deleteProduct = deleteProduct;
+  window.passOrder = passOrder;
+  window.sendContact = sendContact;
+  window.showAdminTab = showAdminTab;
+  window.adminDeleteUser = adminDeleteUser;
+  window.adminDeleteProduct = adminDeleteProduct;
+  window.adminDeleteOrder = adminDeleteOrder;
+  window.adminAddBalance = adminAddBalance;
+  window.updateOrderStatus = updateOrderStatus;
+  window.cancelOrder = cancelOrder;
+  window.updateProfile = updateProfile;
+  window.updateStock = updateStock;
+  window.filterProducts = filterProducts;
+  window.goToPage = goToPage;
+  window.showReviews = showReviews;
+  window.setRating = setRating;
+  window.submitReview = submitReview;
+  window.closeModal = closeModal;
+  window.toggleDarkMode = toggleDarkMode;
+  window.toggleNotifications = toggleNotifications;
+  window.markNotificationRead = markNotificationRead;
+  window.adminDeleteReview = adminDeleteReview;
+  window.exportOrdersToPDF = exportOrdersToPDF;
+  
+  loadCategories();
+  filterProducts();
+  
+  console.log('🚀 FOODEPOSIT PRO - VERSION COMPLÈTE !');
+  console.log('═══════════════════════════════════════════════════════');
+  console.log('🔑 IDENTIFIANTS DE CONNEXION :');
+  console.log('   👑 Administrateur : admin@foodeposit.pro / admin123');
+  console.log('   👨‍🌾 Producteur     : producteur@foodeposit.pro / 123456');
+  console.log('   🚚 Grossiste      : grossiste@foodeposit.pro / 123456');
+  console.log('   🛍️ Revendeur     : revendeur@foodeposit.pro / 123456');
+  console.log('═══════════════════════════════════════════════════════');
+  console.log('📌 NOUVELLES FONCTIONNALITÉS :');
+  console.log('   ✅ Gestion des stocks avec vérification');
+  console.log('   ✅ Portefeuille et paiement automatique');
+  console.log('   ✅ Statuts de commande (payée/expédiée/livrée/annulée)');
+  console.log('   ✅ Barre de recherche et filtres avancés');
+  console.log('   ✅ Pagination des produits');
+  console.log('   ✅ Modification du profil utilisateur');
+  console.log('   ✅ Adresse de livraison');
+  console.log('   ✅ Avis et évaluations des produits');
+  console.log('   ✅ Notifications en temps réel');
+  console.log('   ✅ Mode sombre');
+  console.log('   ✅ Graphiques statistiques pour admin');
+  console.log('   ✅ Export PDF des commandes');
+  console.log('   ✅ Session timeout (30 min)');
+  console.log('═══════════════════════════════════════════════════════');
+</script>
+</body>
+</html>
